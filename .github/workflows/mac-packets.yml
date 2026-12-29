@@ -1,0 +1,21 @@
+name: macOS packet verification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  disconnect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate filter syntax
+        run: python3 -c 'from unix_switch import pf_policy; print(pf_policy(59991, "utun7"))' | sudo /sbin/pfctl -n -f -
+      - name: Verify tunnel loss on an isolated runner
+        if: runner.environment == 'github-hosted'
+        run: sudo env NIX_DISPOSABLE_RUNNER=github-hosted "$(command -v python3)" -I -B .github/scripts/mac_packets.py
