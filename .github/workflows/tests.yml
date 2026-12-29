@@ -21,5 +21,11 @@ jobs:
       - run: python -B -m unittest test_nix.ProfileTests test_nix.ProtocolTests test_nix.PermissionTests test_nix.PortableTests test_session.SessionTests test_intent test_guard test_monitor test_plugin
       - if: runner.os == 'Windows'
         run: .\NIX.cmd --backend portable --status
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: .\kill_switch\Tests.ps1
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\kill_switch\Tests.ps1
       - if: runner.os != 'Windows'
         run: ./NIX --backend portable --status

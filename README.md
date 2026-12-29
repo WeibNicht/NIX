@@ -16,7 +16,7 @@ By default NIX starts a separate AI agent session with a small set of tools. It 
 | Local coding session | Per-project Guard or the plugin | Project hooks exercised through the CLI |
 | Plugin-enabled agent session | Experimental plugin for visible tool calls | Manifest validated and hook commands tested on Windows and Ubuntu. Live desktop integration remains unverified |
 | Chat | The socket observer can show connections for the desktop process | Chat does not run plugin hooks |
-| App background traffic | Read-only process observation | No app-wide telemetry blocking or source-IP masking |
+| App background traffic | Socket observation and optional Windows per-executable firewall block | No app-wide telemetry filtering |
 
 Build the portable ZIP from a trusted NIX checkout with
 `python -B build_plugin.py nix-guard.zip`. Choose a new output name each time.
@@ -61,7 +61,51 @@ clients with disabled hooks are outside this integration. Test the installation 
 a text file containing the sample private address `10.23.45.67`. Request a Read
 of that file and check for a redaction event. Do not test with real secrets.
 
-### Optional traffic and live monitoring
+## Windows VPN kill switch
+
+Optional and off by default. The [bundled Windows implementation](kill_switch/Kill-Switch.ps1)
+uses Windows Firewall, with no separate download, driver or background service.
+It shares the same per-executable rule as the [standalone version](https://github.com/WeibNicht/Kill-Switch).
+Disabling either removes the shared rule.
+
+Connect your VPN and close the target client. From an administrator PowerShell
+in a trusted checkout, run `Get-NetAdapter` and identify the VPN adapter.
+Replace the example name with the exact virtual tunnel name. Use an elevated
+terminal only for the firewall commands. Launch your agent as a regular user.
+
+```powershell
+.\NIX.cmd --kill-switch enable --tunnel "My VPN"
+.\NIX.cmd --kill-switch status
+```
+
+The first command protects the default agent executable. To target another program,
+append `--program "C:\Apps\Example\Example.exe"` to **each** command. Use the
+actual network-facing executable. Never select the VPN client itself.
+
+| Command | Effect |
+| --- | --- |
+| `.\NIX.cmd --kill-switch enable` | Refresh addresses using the previously saved adapter ID |
+| `.\NIX.cmd --kill-switch status` | Compare active firewall settings with current VPN addresses without sending traffic |
+| `.\NIX.cmd --kill-switch disable` | Remove the rule even when the tunnel is offline |
+
+Enable verifies the new block before retiring the older NIX adapter rule.
+The local firewall stores the executable path, address filters and adapter ID.
+The rule persists across reboots. If the tunnel gets a new address, close the
+client and refresh the rule. If the adapter is replaced, specify its name again.
+For a moved executable, remove the old rule with its old path. For manual recovery,
+open `wf.msc` and locate the executable in the **App Kill Switch** outbound group.
+
+**Limits.** New outbound connections from the chosen executable are blocked on
+source addresses outside the selected tunnel's current addresses, including IPv6
+when the VPN provides only IPv4. This can interrupt LAN access. The rule does not
+verify encryption. A reused address, existing connections, child processes, system
+DNS, local proxies, other executables and VMs may use other paths. The provider
+still sees the connection source. This feature cannot guarantee anonymity.
+
+Run `.\kill_switch\Tests.ps1` for offline range tests. See the bundled
+[MIT license](kill_switch/LICENSE).
+
+## Optional traffic and live monitoring
 
 Run `--enable` again for existing installations. The installer now requests that
 compatible local coding sessions disable optional metrics, crash reports, surveys,
