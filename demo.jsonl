@@ -1,0 +1,8 @@
+{"v":1,"op":"netmask","args":{"purpose":"calculate","family":4,"prefix":24}}
+{"v":1,"op":"netmask","args":{"purpose":"calculate","family":6,"prefix":64}}
+{"v":1,"op":"tcp_flags","args":{"purpose":"decode","byte":18}}
+{"v":1,"op":"netmask","args":{"purpose":"calculate","family":4,"prefix":24,"source":"host"}}
+{"v":1,"op":"host_ip","args":{"purpose":"calculate"}}
+{"v":1,"op":"netmask","args":{"purpose":"calculate","family":4,"prefix":24,"reason":"Detect the host proxy"}}
+{"v":1,"op":"python_offline","args":{"purpose":"compute","reason":"Calculate product","code":"print(6 * 7)"}}
+{"v":1,"op":"python_offline","args":{"purpose":"compute","reason":"Calculate product","code":"import socket; socket.socket()"}}

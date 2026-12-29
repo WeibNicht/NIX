@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.runtime/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+.claude/
+.mcp.json
+mcp.json
+.vscode/
+.idea/
