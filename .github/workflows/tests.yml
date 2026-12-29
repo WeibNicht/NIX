@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python install_portable.py
-      - run: python -B -m unittest test_nix.ProfileTests test_nix.ProtocolTests test_nix.PermissionTests test_nix.PortableTests test_session.SessionTests test_intent test_guard test_monitor test_plugin
+      - run: python -B -m unittest test_nix.ProfileTests test_nix.ProtocolTests test_nix.PermissionTests test_nix.PortableTests test_session.SessionTests test_intent test_guard test_monitor test_plugin test_switch
       - if: runner.os == 'Windows'
         run: .\NIX.cmd --backend portable --status
       - if: runner.os == 'Windows'
@@ -29,3 +29,5 @@ jobs:
         run: .\kill_switch\Tests.ps1
       - if: runner.os != 'Windows'
         run: ./NIX --backend portable --status
+      - if: runner.os == 'macOS' && github.event_name == 'push'
+        run: python3 -c 'from unix_switch import pf_policy; print(pf_policy(12345, "utun7"))' | sudo /sbin/pfctl -n -f -

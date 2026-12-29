@@ -231,16 +231,23 @@ if __name__ == "__main__":
     mode.add_argument("--watch", metavar="NAME_OR_PID", help="Watch live sockets of an app and its children")
     parser.add_argument("--peers", action="store_true", help="Show remote numeric addresses with --watch")
     mode.add_argument("--kill-switch", choices=["enable", "status", "disable"],
-                      help="Manage the Windows per-app VPN kill switch")
+                      help="Manage the VPN kill switch")
     parser.add_argument("--tunnel", help="Exact VPN adapter name for the kill switch")
     parser.add_argument("--program", help="Absolute executable path instead of the default agent")
+    parser.add_argument("--account", help="Dedicated agent account on Linux or macOS")
     options = parser.parse_args()
     if options.kill_switch:
         if options.backend != "basic" or any((options.dev, options.guard, options.workspace, options.wsl,
                 options.studio, options.ai, options.inspect, options.ask, options.audit, options.peers)):
             parser.error("Use --kill-switch separately from session options.")
-        if sys.platform != "win32":
-            parser.error("The VPN kill switch requires Windows Firewall.")
+        if sys.platform in ("linux", "darwin"):
+            if options.program or (options.kill_switch == "disable" and options.tunnel):
+                parser.error("Use --account NAME on Unix. Disable takes no tunnel.")
+            import unix_switch
+            print(unix_switch.manage(options.account, options.kill_switch, options.tunnel))
+            sys.exit(0)
+        if sys.platform != "win32" or options.account is not None:
+            parser.error("Use --program on Windows or --account on Linux and macOS.")
         if options.kill_switch == "disable" and options.tunnel is not None:
             parser.error("Disable uses the executable path only. Omit --tunnel.")
         program = options.program if options.program is not None else executable()
@@ -255,8 +262,8 @@ if __name__ == "__main__":
                 parser.error("Invalid adapter name.")
             args.extend(["-Tunnel", options.tunnel])
         sys.exit(subprocess.call(args))
-    if options.tunnel is not None or options.program is not None:
-        parser.error("--tunnel and --program require --kill-switch.")
+    if options.tunnel is not None or options.program is not None or options.account is not None:
+        parser.error("--tunnel, --account and --program require --kill-switch.")
     if options.watch is not None:
         if (not options.watch.strip() or options.backend != "basic" or any((options.dev, options.guard,
                 options.workspace, options.wsl, options.studio, options.ai, options.inspect, options.ask, options.audit))):

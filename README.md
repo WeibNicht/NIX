@@ -61,6 +61,48 @@ clients with disabled hooks are outside this integration. Test the installation 
 a text file containing the sample private address `10.23.45.67`. Request a Read
 of that file and check for a redaction event. Do not test with real secrets.
 
+## VPN kill switch by platform
+
+Use `NIX.cmd` from Windows CMD, `.\NIX.cmd` from PowerShell, or `./NIX` from Git Bash,
+Bash, Zsh or Fish. The launcher selects the firewall for the OS running Python.
+Windows uses its built-in PowerShell internally. WSL protects Linux traffic in its
+own network namespace only. Rules on the Windows host remain separate.
+
+| OS | Scope | Requirements |
+| --- | --- | --- |
+| Windows | Executable path | Windows Firewall and an elevated terminal |
+| Linux | Dedicated user's IPv4 and IPv6 sockets | nftables and sudo |
+| macOS (experimental) | Dedicated user's TCP and UDP sockets | Active PF with a dedicated anchor |
+
+### Linux and macOS
+
+Use a separate non-admin OS account reserved for the agent. The rule affects **all**
+its programs, including loopback access. Keep the VPN service and your usual desktop
+session on other accounts. Only run the firewall subcommands with sudo from a trusted
+checkout. The target account must have no write access to that checkout. Never run
+the agent as root. Replace the sample username and tunnel name below.
+
+```sh
+sudo ./NIX --kill-switch enable --account agentuser --tunnel tun0
+sudo ./NIX --kill-switch status --account agentuser
+sudo ./NIX --kill-switch disable --account agentuser
+```
+
+Start the agent separately as the selected user. On Linux, identify the VPN interface
+with `ip link`. NIX installs a dedicated nftables table in the current network namespace.
+If the tunnel disappears, traffic using a different interface name is dropped.
+The rule is tied to the name, not to the VPN provider. Re-enable after reboot,
+firewall reload or an interface name change. Remove rules before reusing a user ID.
+System DNS, helper services running under other accounts and other namespaces are
+outside this filter.
+
+On macOS use the real interface name, for example `utun7`. The administrator must
+already have enabled PF and configured a dedicated `anchor "nix-guard/*"` in the
+active filter rules. NIX refuses to replace global PF settings. Earlier quick rules,
+interface exclusions, existing states and other protocols can bypass the anchor.
+Verify traffic independently before relying on it. The macOS implementation has
+not been tested with a live VPN.
+
 ## Windows VPN kill switch
 
 Optional and off by default. The [bundled Windows implementation](kill_switch/Kill-Switch.ps1)
