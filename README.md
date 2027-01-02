@@ -1,6 +1,6 @@
 # NIX · Local tool permissions for AI agents
 
-[![Terminal checks](https://github.com/WeibNicht/NIX/actions/workflows/tests.yml/badge.svg)](https://github.com/WeibNicht/NIX/actions/workflows/tests.yml)
+[![Terminal checks](https://github.com/SpabHaben/NIX-Agent/actions/workflows/tests.yml/badge.svg)](https://github.com/SpabHaben/NIX-Agent/actions/workflows/tests.yml)
 [MIT](LICENSE) · [Codex setup](docs/codex.md) · [Contribute](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
 
 NIX checks tool requests from coding agents against local rules. Require a reason for each call, inspect a denial and try a separate output filter on synthetic data. The basic MCP server offers two offline calculations over supplied values.
@@ -10,7 +10,7 @@ NIX checks tool requests from coding agents against local rules. Require a reaso
 Use Python 3.10+ from a terminal. After cloning, the demo runs offline without a model, API key, administrator rights or pip packages.
 
 ```sh
-git clone https://github.com/WeibNicht/NIX.git
+git clone https://github.com/SpabHaben/NIX-Agent.git NIX
 cd NIX
 python -I -S -B demo.py
 ```
@@ -130,7 +130,7 @@ not been tested with a live VPN.
 
 Optional and off by default. The [bundled Windows implementation](kill_switch/Kill-Switch.ps1)
 uses Windows Firewall, with no separate download, driver or background service.
-It shares the same per-executable rule as the [standalone version](https://github.com/WeibNicht/Kill-Switch).
+It shares the same per-executable rule as the [standalone version](https://github.com/SpabHaben/Kill-Switch).
 Disabling either removes the shared rule.
 
 Connect your VPN and close the target client. From an administrator PowerShell
