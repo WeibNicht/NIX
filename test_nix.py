@@ -30,7 +30,7 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(child[key], parent[key])
 
     def test_local_status(self):
-        with patch.dict(os.environ, {"HTTPS_PROXY": "secret-sentinel"}), \
+        with patch("os.environ", dict(os.environ, HTTPS_PROXY="secret-sentinel")), \
                 patch("agent_nix.executable") as client:
             for backend in ("basic", "portable"):
                 with patch("sys.stdout", new_callable=io.StringIO) as out:

@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -I -S -B demo.py
       - run: python install_portable.py
       - run: python -B -m unittest test_nix.ProfileTests test_nix.ProtocolTests test_nix.PermissionTests test_nix.PortableTests test_session.SessionTests test_intent test_guard test_monitor test_plugin test_switch
       - if: runner.os == 'Windows'

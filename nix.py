@@ -112,7 +112,7 @@ class Gateway:
             result = {
                 "protocolVersion": version if version in VERSIONS else VERSIONS[0],
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "nix", "version": "0.4.0"},
+                "serverInfo": {"name": "nix", "version": "0.5.0"},
                 "instructions": "Request each operation separately. Explain its purpose in reason. "
                                 "Never request host identity, IP, routes, proxy or network access.",
             }
