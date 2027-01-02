@@ -1,8 +1,31 @@
 # NIX · Local tool permissions for AI agents
 
-**NIX/1 · Prototype · Windows, Linux and WSL2 · [MIT License](LICENSE)**
+[![Terminal checks](https://github.com/WeibNicht/NIX/actions/workflows/tests.yml/badge.svg)](https://github.com/WeibNicht/NIX/actions/workflows/tests.yml)
+[MIT](LICENSE) · [Codex setup](docs/codex.md) · [Contribute](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
 
-By default NIX starts a separate AI agent session with a small set of tools. It can search a filtered project, stage edits and run Python scripts, tests or a headless game in isolation. Each call needs a reason. Local rules and Python syntax checks run first. A neural classifier is optional and off by default.
+NIX checks tool requests from coding agents against local rules. Require a reason for each call, inspect a denial and try a separate output filter on synthetic data. The basic MCP server offers two offline calculations over supplied values.
+
+## Try it in 30 seconds
+
+Use Python 3.10+ from a terminal. After cloning, the demo runs offline without a model, API key, administrator rights or pip packages.
+
+```sh
+git clone https://github.com/WeibNicht/NIX.git
+cd NIX
+python -I -S -B demo.py
+```
+
+Use `python3` if needed. Expect seven passes. The same tool accepts a subnet calculation and rejects a reason asking to detect the host proxy. A missing reason also triggers a denial. The last check exercises Guard separately. Add `--json` for machine-readable output. Failed checks return a nonzero exit code.
+
+![Demo results including policy_denied, invalid_arguments and a masked address](docs/demo.gif)
+
+| Goal | Start here | Scope |
+| --- | --- | --- |
+| Connect an MCP client | [Codex walkthrough](docs/codex.md) | Only calls routed to NIX |
+| Check native tool calls | [Guard setup](#enable-guard-once-for-a-local-project) | Requires compatible client hooks |
+| Stage edits or run code | [Quick start](#quick-start) | Separate agent session with optional backends |
+
+**Prototype.** The MCP server cannot control other tools, client traffic or uploads.
 
 > [!WARNING]
 > **NIX does not guarantee security, privacy or anonymity.** Filters can miss sensitive data. In native mode, commands run with your user permissions. Your model provider can see the connection's source IP and may receive prompts, files and tool results. Keep secrets out of shared projects and review permissions before running unfamiliar code.
